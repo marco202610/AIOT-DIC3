@@ -1,0 +1,229 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,cite}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\softmax}{\operatorname{softmax}}
+\begin{document}
+\title{Resilient Smartphone Sensing, User-Controlled Data Tokenization, and Predictive AI Fitness Coaching: Related Work}
+\author{Author Name}% Replace with final author list.
+\maketitle
+\begin{abstract}
+Smartphone-based fitness coaching depends on reliable sensing, verifiable and user-controlled data management, and useful personalized recommendations. This targeted narrative review organizes relevant work into three methodological pillars: resource-bounded mobile sensing, blockchain-assisted data governance, and predictive context-aware intelligence. It examines recent advances in selective state-space models, joint-embedding predictive architectures, conditional flow matching, nonlinear ranking, and uncertainty-aware decision support. A proposed integration connects lifecycle-aware sensor persistence and encrypted session tokenization with self-supervised learning and constrained recommendation. Literature matrices distinguish published contributions from unresolved project-specific questions. The proposal does not assume that browser sensing is uninterrupted, token possession confers legal data ownership, or predictive accuracy establishes exercise safety.
+\end{abstract}
+\begin{IEEEkeywords}
+AIoT, mobile sensing, blockchain, data sovereignty, Mamba, JEPA, flow matching, learning to rank, fitness coaching.
+\end{IEEEkeywords}
+% Standalone preview of Section II; remove counter adjustment in the full paper.
+\setcounter{section}{1}
+\section{Related Work}
+\label{sec:related}
+\subsection{Existing Research Methods (M)}
+This review covers representative foundational and applied literature available through December 10, 2026. It is a targeted narrative synthesis, not a systematic review or a claim of global novelty. The three pillars reflect the project's engineering priorities: acquire data reliably, preserve user control, and deliver useful coaching. Existing project documentation reports a browser-based accelerometer prototype capped at 4 Hz and 2,880 samples per session, with encrypted local/off-chain data handling and simulated chain integration \cite{reposit}. These reported functional tests are not independent evidence of real-device reliability or learning performance.
+
+\subsubsection{M1: Resource-Bounded and Lifecycle-Aware Smartphone Sensing}
+Mobile sensing frameworks already provide reusable sensor instrumentation and resource-conscious data collection. AWARE \cite{aware} uses contextual probes, event-based acquisition and scheduled synchronization. Slade \emph{et al.} \cite{slade} investigate permissions, prompting and background execution on consumer mobile devices, illustrating that data availability is shaped by operating-system scheduling and user interaction. These studies provide a foundation for comparing a web-first prototype with native sensing, rather than assuming the smartphone browser is equivalent to a continuously running service.
+
+Browser lifecycle management is a distinct engineering concern. Chrome documents frozen and discarded states in which web execution can be suspended or lost \cite{chrome}. IndexedDB can preserve committed records but cannot cause a suspended sensor to continue sampling. Workers can separate processing from the UI thread but are also subject to lifecycle and resource constraints. A screen wake lock may help in supported foreground conditions; it is not a background sensing guarantee. Thus, bounded buffering, periodic persistence, recovery and native or hybrid acquisition are complementary techniques, not interchangeable solutions.
+
+For $c$ Float32 channels and an 8-byte timestamp, a compact payload has $b=8+4c$ bytes per sample. At nominal frequency $f$ and duration $T$, the payload size is approximately $D=bfT$. Six channels at 50 Hz over two hours yield 11.52 MB before metadata and storage overhead. A fixed buffer of $B$ records bounds the payload memory to $O(B)$ rather than $O(fT)$, provided queues, transfer copies, chart history and in-flight writes are also bounded. Data durability and sampling continuity require separate measures: committed records may survive a crash even if no observations can be acquired while execution is suspended.
+
+At 4 Hz, the nominal Nyquist frequency is 2 Hz under uniform sampling; real browser timing is irregular and requires timestamp-based analysis. Low-rate signals may suffice for coarse activity classification but can omit higher-frequency motion information. An experiment should therefore compare native high-rate recordings, anti-aliased downsampling and actual browser acquisition, rather than infer equivalence from the configured frequency. The project-specific gap is the joint measurement of memory, energy, capture gaps, recoverability and downstream model accuracy under realistic device lifecycles.
+
+\subsubsection{M2: Blockchain-Assisted Data Governance and Tokenization}
+SecureWearTrade \cite{weartrade} is a particularly close precedent: it addresses sharing of wearable-generated personal data with encrypted access control, distributed storage, blockchain records and batch processing. Hou \emph{et al.} \cite{zkguard} investigate policy confidentiality and replay resistance for IPFS-backed sensor sharing using zero-knowledge proofs. Their prototype demonstrates a trade-off between stronger policy privacy and prover resources, making it a useful advanced comparator rather than a mandatory mobile feature. This literature makes clear that combining tokens and off-chain storage is not itself a novel contribution. The ERC-721 specification \cite{erc} defines unique token ownership and transfer interfaces but does not define sensor authenticity, data confidentiality, legal ownership, or the relationship between the token and a decryption key.
+
+Three storage strategies merit comparison: full on-chain ciphertext, encrypted content-addressed storage with an on-chain reference, and encrypted object storage with a minimal on-chain commitment. Full on-chain storage offers direct ledger availability subject to the chain's retention model, but may impose greater transaction and storage costs and expose permanent metadata. Content-addressed storage provides integrity-oriented references but requires a retention or pinning policy. Conventional off-chain storage simplifies deletion and bulk access, although it introduces availability and governance dependencies. None of these designs alone guarantees confidentiality or physical sensor truth.
+
+The EDPB's final blockchain guidance \cite{edpb} underscores the difficulty of erasure and personal-data processing on immutable ledgers. The guidance is used here as a privacy-engineering reference, not a determination of Taiwanese legal compliance. A public token may reveal a wallet's activity pattern even if its payload is encrypted. The design must minimize metadata, separate consent for publication, and avoid posting raw GPS tracks or sensitive plaintext. Revoking future access cannot recall copies already disclosed, nor automatically undo prior training. A token is therefore best treated as a verifiable asset identifier and authorization anchor, while meaningful user control requires key management, export, consent and recovery mechanisms.
+
+\subsubsection{M3: Predictive and Personalized AI Coaching}
+Multimodal learning integrates heterogeneous observations through representation, alignment and fusion \cite{baltrusaitis2019}. DeepConvLSTM \cite{ordonez2016} provides a useful supervised benchmark for sensor-based human activity recognition (HAR). Missing-modality self-supervision \cite{cisse2026} motivates explicit quality masks, but reconstructed signals must be identified as estimates rather than verified observations.
+
+\paragraph{Mamba and self-supervised JEPA}
+Mamba \cite{mamba} introduces input-dependent selective state-space dynamics with linear sequence-length scaling under fixed state dimensions. Li and Kang \cite{dasm} apply bidirectional Mamba and grouped convolutions to wearable sports and daily-activity recognition. Bidirectional evaluation is an offline precedent, not evidence of causal streaming performance. A unidirectional variant must be evaluated on smartphones against CNN, TCN, LSTM and compact Transformer baselines. JEPA learns to predict latent target representations instead of reconstructing every input coordinate \cite{ijepa}. Dutta \emph{et al.} \cite{dutta} extend joint-embedding prediction to heterogeneous time-series semantics, while HAR-JEPA \cite{harjepa}, a 2026 preprint, examines unlabeled sensor representation learning and activity transitions. Consequently, applying JEPA to HAR alone cannot substantiate novelty. The open project question is whether a causal, quality-aware smartphone representation improves short-horizon anticipation and subsequent outdoor decisions with fewer labeled examples.
+
+\paragraph{Conditional flow matching}
+Flow matching trains a time-dependent vector field for generative modeling \cite{fm}. TSFlow \cite{tsflow} applies conditional flow matching and Gaussian-process priors to probabilistic time-series forecasting. Time-gated multi-scale flow matching \cite{tgfm} addresses multivariate missing observations using conditioned velocity fields. Retrospective interpolation with right-hand context is not a valid online forecasting baseline when future observations are unavailable. This project should distinguish causal forecast generation, retrospective imputation and true measured data. Conditional scenarios may represent plausible future pace or activity trajectories, but they cannot establish physiological risk without relevant validated labels.
+
+\paragraph{Context-aware ranking and nonlinear decision functions}
+RankNet \cite{burges2005} learns relative item preference from paired examples. Context-aware POI research, including language-guided spatio-temporal modeling \cite{liu2026}, and outdoor application studies \cite{hamza2025} support contextual recommendation. However, next-visit prediction is different from selecting a reachable destination that satisfies a current need. KAN \cite{kan} offers a candidate nonlinear scoring architecture through trainable univariate edge functions. It should be compared against an MLP and tree-based ranking under matched inputs and comparable budgets, rather than presumed more accurate or interpretable. Independent feasibility constraints must remain outside the learned ranker.
+
+\paragraph{Uncertainty and human experience}
+Deep ensembles \cite{lakshmi2017}, calibration \cite{guo2017}, selective prediction \cite{geifman2019} and conformal prediction \cite{angelopoulos2023} motivate explicit uncertainty estimation and deferral. Standard conformal guarantees depend on assumptions such as exchangeability; a changing population or sensor distribution warrants recalibration and stress testing. A food-image study \cite{fridolfsson2025} motivates user confirmation for uncertain portions and database-based calculations, but is separate from movement prediction. HeartSteps \cite{heart} provides direct evidence that contextually timed physical-activity suggestions can be experimentally studied using micro-randomized trials. Recent digital-twin work for just-in-time adaptive interventions \cite{twins} offers a closer precedent for predictive coaching and simulation. A user-facing system should therefore measure receptivity, burden and actual decision utility, not merely classification accuracy. Voice, text, avatars and LLM/MCP orchestration are delivery and coordination options, not independent proof of deep-learning innovation.
+
+\subsection{Proposed Research Direction (N)}
+The proposed architecture, provisionally termed \emph{User-Controlled Predictive UMCR}, extends uncertainty-aware multimodal context ranking (UMCR) with reliable sensing and session-level data governance. It is a research proposal, not a validated algorithm. The central claim to test is that trustworthy acquisition and authorized predictive representations can improve the usefulness of constrained coaching at acceptable resource and interaction costs. The three pillars should be evaluated independently before evaluating the complete system.
+
+\subsubsection{N1: Recoverable mobile data pipeline}
+A producer records timestamped sensor samples into a fixed-size buffer. A bounded worker queue transforms them into immutable numbered chunks. A transaction persists each chunk and advances a durable session checkpoint. Uncommitted data must never be silently overwritten: when a buffer fills, the system pauses acquisition or records an explicit loss interval. Idempotent uploads use a session identifier, chunk sequence and content digest. Recovery resumes from the latest committed checkpoint, preserving gaps rather than inventing observations. Periodic commits, rather than only unload handlers, reduce dependence on unreliable shutdown events.
+
+Let $n_{\rm received}$ and $n_{\rm persisted}$ denote unique captured and durably stored records. Persistence loss is
+\begin{equation}
+ L_p=1-\frac{n_{\rm persisted}}{n_{\rm received}},
+\end{equation}
+for nonzero received counts. Capture availability is measured separately as the fraction of scheduled observation time satisfying a predeclared inter-sample-gap criterion. A native reference or controlled signal is needed to quantify samples never delivered by the browser. Report peak memory, battery use per hour, effective sampling frequency, gap distribution and recovery time. Record browser, OS, screen state, permissions and phone placement. Compare bounded versus unbounded buffers and incremental versus end-of-session persistence, then compare web and native acquisition. No web-only configuration is assumed to guarantee lock-screen sensing.
+
+\subsubsection{N2: Session tokenization and purpose-bound authorization}
+Each session is encoded and compressed in chunks. With a per-session data encryption key $K_s$, unique nonces $\nu_j$ and authenticated metadata $A_j$, define
+\begin{align}
+ C_j&=\operatorname{AEAD}_{K_s}(\nu_j,P_j,A_j),\\
+ h_j&=\operatorname{SHA256}(C_j),\\
+ R_s&=\operatorname{MerkleRoot}(h_1,\ldots,h_n).
+\end{align}
+The commitment should bind an ordered, canonical manifest and its version; nonce and authentication-tag handling must be specified in the actual encoding. The contract stores an opaque token identifier and commitment, with sensitive metadata and ciphertext outside the ledger. A reference is included only after metadata leakage analysis. A token is minted or registered after upload validation and explicit user approval; failed transactions are retried without duplicate registration. The user retains the token and a recoverable key-control mechanism, with transfer disabled unless a deliberate policy is defined.
+
+A separate authorization service verifies identity, token policy, purpose, expiry and revocation status before releasing wrapped keys or authorized derived features. Inference and model training require separate consent. Evaluation must consider unauthorized requests, replay, key loss, wallet compromise, unavailable storage and compromised capture clients. Digest verification proves consistency with a prior commitment, not that a phone accurately measured the physical world. Compare ledger costs with a signed off-chain manifest and with full on-chain ciphertext; cost claims require actual target-network measurements. The IOTA EVM interface in project documentation is a candidate, not evidence of deployment.
+
+\subsubsection{N3: Predictive context learning and constrained recommendation}
+Let $X_{\le t}$ be observed sensor history, $c_t$ environmental and user context, and $m_t$ a modality mask. A causal Mamba encoder produces
+\begin{equation}
+ z_t=f_\theta(X_{\le t},c_t,m_t).
+\end{equation}
+Within a quality-aware fusion module, modality embeddings $e_k$ have weights $a_k\propto m_k\exp(g(e_k,q_k))$, normalized over available modalities. Here $q_k$ represents freshness or signal quality. Missing mandatory inputs trigger deferral even if other modalities are present. The proposed JEPA objective predicts a future embedding from an observation window:
+\begin{equation}
+ \mathcal L_{\rm JEPA}=\|g_\phi(z_t,c_t)-\mathrm{sg}(\bar z_{t+H})\|_2^2+\eta\mathcal R,
+\end{equation}
+where $\bar z$ is a target-encoder representation, $\mathrm{sg}$ stops gradients, and $\mathcal R$ is a chosen anti-collapse regularizer. Future inputs appear only in the training target. Evaluate label efficiency and transition anticipation using user-disjoint and chronological splits.
+
+For continuous future trajectories $Y$ and noise $\epsilon$, the conditional flow objective can use a simple interpolation:
+\begin{align}
+ Y_\tau&=(1-\tau)\epsilon+\tau Y,\\
+ \mathcal L_{\rm FM}&=\mathbb E\|v_\psi(Y_\tau,\tau,z_t)-(Y-\epsilon)\|^2.
+\end{align}
+Here $\tau$ is generative time, distinct from physical time $t$. Draw multiple candidate futures $Y^{(k)}$ by integrating the learned vector field. Use measured held-out futures to assess CRPS, empirical coverage, interval width and latency. This is probabilistic observation forecasting; action-conditioned transition data would be required to claim an intervention-capable world model.
+
+For candidates satisfying verified hard constraints $\mathcal F(c_t)$, define the context-conditioned cost $J_\omega(i,z_t,Y^{(k)})$. A fixed weighted cost serves as a nonlearned baseline; an MLP or KAN can be trained on independently annotated preference pairs with $S_i=-J_i$ and loss
+\begin{equation}
+ \mathcal L_{\rm rank}=-\log\sigma(S_i-S_j),\quad i\succ j.
+\end{equation}
+Rank candidates using the forecast-dependent mean and dispersion:
+\begin{equation}
+ i^*=\arg\min_{i\in\mathcal F(c_t)}\left(\widehat\mu_i+\lambda\widehat\sigma_i\right).
+\end{equation}
+The dispersion is scenario-dependent cost uncertainty, not a calibrated health-risk probability. A separate calibration and abstention policy handles low confidence, unsupported inputs or an empty feasible set. The agent may explain the result and request confirmation, but cannot override independent safety constraints. For safety-sensitive cases, do not use randomized exploration or substitute generated signals for medical measurements.
+
+\subsection{Organized Literature Comparison (O)}
+Tables~\ref{tab:sensing}--\ref{tab:ai} summarize representative peer-reviewed papers and explicitly identified preprints. The literature is organized by task, method, contribution and remaining project-specific question. Table~\ref{tab:matrix} is a conceptual four-method by five-dimension comparison, not a performance ranking. The closest precedents already cover secure wearable data sharing, self-supervised sensor learning and adaptive physical-activity interventions; novelty must therefore be established through the specific integration and controlled evaluation, not by the names of the constituent technologies.
+\begin{table*}[!t]
+\caption{Literature on Mobile Sensing and Data Governance}
+\label{tab:sensing}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.12\textwidth}YYY@{}}\toprule
+\textbf{Article/year} & \textbf{Task} & \textbf{Technique} & \textbf{Published contribution} & \textbf{Project-specific gap}\\\midrule
+AWARE \cite{aware}, 2015 & Mobile context sensing & Reusable probes; event-based sensing & Resource-conscious native instrumentation & Browser lifecycle and bounded recovery\\
+Slade et al. \cite{slade}, 2024 & Consumer mobile sensing & Mixed-method study of prompting and background tasks & Examines permissions and OS execution & Long-session browser durability and measured gaps\\
+SecureWearTrade \cite{weartrade}, 2026 & Wearable data sharing & Encryption, IPFS, blockchain, batching & Secure personal data sharing architecture & Session-token/key/consent lifecycle for AI coaching\\
+zk-Guard-R \cite{zkguard}, 2026 & IoT access control & Zero-knowledge proofs, IPFS & Policy privacy and replay resistance & Mobile prover cost and consent workflow\\
+\bottomrule\end{tabularx}
+\end{table*}
+\begin{table*}[!t]
+\caption{Literature on Sensor Representation and Probabilistic Prediction}
+\label{tab:prediction}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.12\textwidth}YYY@{}}\toprule
+\textbf{Article/year} & \textbf{Task} & \textbf{Technique} & \textbf{Published contribution} & \textbf{Project-specific gap}\\\midrule
+Baltrusaitis et al. \cite{baltrusaitis2019}, 2019 & Multimodal ML & Representation, alignment, fusion & General fusion taxonomy & Quality-aware mobile context\\
+DeepConvLSTM \cite{ordonez2016}, 2016 & Wearable HAR & DeepConvLSTM & Supervised sensor feature learning & Causal smartphone baseline\\
+Detect and Repair \cite{cisse2026}, 2026 & Missing modalities & Self-supervised detection/reconstruction & Robustness to missing sensor streams & Real browser capture gaps\\
+Mamba \cite{mamba}, 2023/24 & Sequence modeling & Selective SSM & Linear sequence-length scaling & Phone runtime and energy\\
+DAS-Mamba \cite{dasm}, 2026 & Sports and daily HAR & Grouped CNN, bidirectional Mamba & Wearable motion recognition & Causal single-phone validation\\
+I-JEPA \cite{ijepa}, 2023 & Image representation & Latent target prediction & Self-supervised feature learning & Transfer to motion forecasting\\
+Giving Sensors a Voice \cite{dutta}, 2026 & Heterogeneous time series & Multimodal JEPA & Semantic sensor embeddings & Outdoor decision usefulness\\
+HAR-JEPA \cite{harjepa}, 2026* & Sensor HAR & JEPA; regularized latent prediction & Unlabeled activity representations & Anticipation and recommendation\\
+Flow Matching \cite{fm}, 2023 & Generative modeling & Velocity field regression & Continuous-flow training objective & Conditional sensor scenarios\\
+TSFlow \cite{tsflow}, 2025 & Probabilistic forecasting & CFM with GP priors & Time-series predictive distributions & Mobile activity forecast calibration\\
+TG-MSFM \cite{tgfm}, 2026 & Missing time series & Time-gated conditional FM & Multivariate imputation & Causal vs. retrospective gap handling\\
+\bottomrule\end{tabularx}
+\par\smallskip\footnotesize * Preprint; findings are preliminary.
+\end{table*}
+\begin{table*}[!t]
+\caption{Literature on Ranking, Reliability and Adaptive Coaching}
+\label{tab:ai}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.12\textwidth}YYY@{}}\toprule
+\textbf{Article/year} & \textbf{Task} & \textbf{Technique} & \textbf{Published contribution} & \textbf{Project-specific gap}\\\midrule
+RankNet \cite{burges2005}, 2005 & Preference ranking & RankNet & Pairwise scoring objective & Exercise-specific labels and constraints\\
+Liu and Fu \cite{liu2026}, 2026 & Next POI & Language-guided spatio-temporal learning & Semantic mobility context & Prescriptive destination selection\\
+Hamza-Mayora et al. \cite{hamza2025}, 2025 & Outdoor recreation & Outdoor app comparison framework & Contextual outdoor recommendation & Learned decision evaluation\\
+KAN \cite{kan}, 2024/25 & Function learning & Trainable edge functions & Nonlinear approximation & Matched MLP vs. KAN ranking\\
+Guo et al. \cite{guo2017}, 2017 & Calibration & Temperature scaling & Confidence calibration & Ranking correctness calibration\\
+Deep Ensembles \cite{lakshmi2017}, 2017 & Uncertainty & Deep ensembles & Predictive disagreement & Forecast and rank reliability\\
+SelectiveNet \cite{geifman2019}, 2019 & Selective prediction & SelectiveNet & Integrated rejection & Risk--coverage with user burden\\
+Angelopoulos and Bates \cite{angelopoulos2023}, 2023 & Uncertainty theory & Conformal prediction & Coverage under assumptions & Shift and calibration testing\\
+Fridolfsson et al. \cite{fridolfsson2025}, 2025 & Food image assessment & VLM vs. weighed reference & Quantitative estimation limitations & Targeted confirmation cost\\
+HeartSteps \cite{heart}, 2019 & Physical activity & Micro-randomized trial & Evaluates contextual suggestions & In-exercise coaching usefulness\\
+JITAI-Twins \cite{twins}, 2026 & Adaptive intervention & Digital-twin framework & Simulation for JITAI refinement & Action-conditioned outdoor model\\
+\bottomrule\end{tabularx}
+\end{table*}
+
+\begin{table*}[!t]
+\caption{Four-Method by Five-Dimension Conceptual Comparison}
+\label{tab:matrix}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.21\textwidth}YYYYY@{}}\toprule
+\textbf{Method family} & \textbf{Lifecycle resilience} & \textbf{User data control} & \textbf{Predictive learning} & \textbf{Constrained decisions} & \textbf{User experience}\\\midrule
+Mobile sensing systems & Core & Optional & Optional & Optional & Optional\\
+Blockchain data governance & Optional & Core & Optional & Optional & Optional\\
+Predictive AI coaching & Optional & Optional & Core & Optional & Core\\
+Proposed user-controlled UMCR & Planned & Planned & Planned & Planned & Planned\\\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize Core denotes a research emphasis; optional does not imply absence in prior systems. Planned denotes a proposed, unvalidated capability.
+\end{table*}
+\begin{table*}[!t]
+\caption{Research Hypotheses and Controlled Evaluation Plan}
+\label{tab:eval}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.07\textwidth}YYYY@{}}\toprule
+\textbf{ID} & \textbf{Question} & \textbf{Baseline} & \textbf{Candidate method} & \textbf{Measures}\\\midrule
+H1 & Bounded, recoverable capture? & Unbounded array; end-only save & Ring buffer, chunk commits; native reference & Peak RAM, energy, persistence loss, capture gaps, recovery\\
+H2 & User-controlled verifiable sessions? & Signed off-chain manifest; full chain ciphertext & Encrypted chunks, token, purpose-bound key access & Cost, latency, integrity, unauthorized access, export/recovery\\
+H3 & Label-efficient representations? & CNN/TCN/LSTM; supervised Mamba & Causal Mamba-JEPA; quality masks & Macro-F1, transition F1, label efficiency, inference energy\\
+H4 & Calibrated future scenarios? & Persistence, Gaussian/quantile forecast, diffusion & Conditional flow matching & CRPS, coverage, width, MAE, latency\\
+H5 & Better feasible recommendations? & Nearest POI, static ranking, current-context UMCR & Predictive ranker (MLP vs. KAN), deferral & NDCG, MRR, validity, risk--coverage, detour\\
+H6 & Improved experience? & Same advice without prediction; text UI & Predictive coaching, optional voice/avatar & Task completion, SUS, burden, acceptance, consent comprehension\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Research hypotheses and evaluation implications}
+Table~\ref{tab:eval} maps the literature into controlled experiments. The first two hypotheses concern system properties rather than model accuracy. Test them with multi-hour runs, screen and lifecycle transitions, network interruptions, storage pressure, fault injection and a declared threat model. Chain registration must be asynchronous relative to live coaching: an offline or unconfirmed transaction should not block a local session. Compare costs at identical payload sizes and explicitly identify network fees and storage retention assumptions.
+
+For learning, use public HAR data to establish baselines and a separately consented smartphone outdoor dataset for domain validation. Preserve subject-disjoint splits and avoid adjacent-window leakage. Record sampling rate, placement, sensor units, data gaps, weather snapshots, observed transitions and separately labeled recommendation preferences. Compare supervised and self-supervised encoders with the same label budgets, then compare point and probabilistic forecasts at the same horizons. Test ranking on identical candidate sets and label relevance independently of the proposed model. Use full-model-minus-one ablations in addition to incremental module comparisons. Report confidence intervals, failures and computational costs rather than only average performance.
+
+Finally, the main end-to-end question is whether anticipated future context improves decisions over an otherwise identical current-context ranker. Report coverage and error jointly; an abstaining system can appear more accurate simply by declining difficult cases. Evaluate user understanding of permissions and recovery, usability of starting/stopping acquisition, and burden of coaching prompts. The effects of personalized interventions on exercise behavior require prospective user studies and appropriate ethical review; medical safety and long-term adherence cannot be inferred from simulated paths or offline ranking metrics.
+
+\subsubsection{Summary and development priority}
+The literature supports a staged architecture, not a requirement to deploy every emerging algorithm. First establish resource-bounded sensing, explicit missingness and crash recovery. Second evaluate encrypted session tokenization against simpler signed-storage baselines, including key control and informed consent. Third build causal Mamba/TCN and JEPA baselines, then add conditional flow matching only if probabilistic forecasting offers incremental utility. KAN is a candidate ranking ablation rather than an obligatory component. The proposed predictive UMCR integration should be retained only if its additional information measurably improves feasible recommendations and user experience. This hierarchy separates systems engineering, data governance and learning contributions, allowing a credible thesis even if the most complex model does not outperform simpler alternatives.
+
+\begin{thebibliography}{99}
+\bibitem{reposit} AIOT-DIC3 project, ``A2Z research proposal and blockchain development documentation,'' Nov. 25, 2026. [Online]. Available: \url{https://github.com/marco202610/AIOT-DIC3/tree/main/docs}. Project documentation, not peer-reviewed evidence.
+\bibitem{aware} D. Ferreira, V. Kostakos, and A. K. Dey, ``AWARE: Mobile context instrumentation framework,'' \emph{Front. ICT}, vol. 2, Art. no. 6, 2015, doi: \href{https://doi.org/10.3389/fict.2015.00006}{10.3389/fict.2015.00006}.
+\bibitem{slade} C. Slade, R. M. Benzo, and P. Washington, ``Design guidelines for improving mobile sensing data collection: Prospective mixed methods study,'' \emph{J. Med. Internet Res.}, vol. 26, e55694, 2024. [Online]. Available: \url{https://www.jmir.org/2024/1/e55694/}
+\bibitem{chrome} Google, ``Page lifecycle API,'' Chrome for Developers, technical documentation. Accessed: Dec. 10, 2026. [Online]. Available: \url{https://developer.chrome.com/docs/web-platform/page-lifecycle-api}
+\bibitem{weartrade} P. T. Tran-Truong \emph{et al.}, ``SecureWearTrade: A comprehensive blockchain-enabled IoT framework for secure personal data trading from wearable devices,'' \emph{Pervasive Mobile Comput.}, vol. 115, Art. no. 102130, 2026, doi: \href{https://doi.org/10.1016/j.pmcj.2025.102130}{10.1016/j.pmcj.2025.102130}.
+\bibitem{zkguard} H. Hou, Y. Ma, Z. Zhao, and X. Gan, ``zk-Guard-R: Policy-hidden and replay-safe zk-SNARK access control for IoT sensor data stored on IPFS, \emph{Sensors}, vol. 26, no. 16, Art. no. 5045, 2026, doi: \href{https://doi.org/10.3390/s26165045}{10.3390/s26165045}.
+\bibitem{erc} W. Entriken, D. Shirley, J. Evans, and N. Sachs, ``ERC-721: Non-fungible token standard,'' Ethereum Improvement Proposal 721, 2018. [Online]. Available: \url{https://eips.ethereum.org/EIPS/eip-721}
+\bibitem{edpb} European Data Protection Board, ``Guidelines 02/2025 on processing of personal data through blockchain technologies,'' version 2.0, Jul. 2026. [Online]. Available: \href{https://www.edpb.europa.eu/documents/guideline/guidelines-022025-on-processing-of-personal-data-through-blockchain_bg}{EDPB guidelines (online)}
+\bibitem{baltrusaitis2019} T. Baltru\v{s}aitis, C. Ahuja, and L.-P. Morency, ``Multimodal machine learning: A survey and taxonomy,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 41, no. 2, pp. 423--443, 2019, doi: \href{https://doi.org/10.1109/TPAMI.2018.2798607}{10.1109/TPAMI.2018.2798607}.
+\bibitem{ordonez2016} F. J. Ord\'o\~nez and D. Roggen, ``Deep convolutional and LSTM recurrent neural networks for multimodal wearable activity recognition,'' \emph{Sensors}, vol. 16, no. 1, Art. no. 115, 2016, doi: \href{https://doi.org/10.3390/s16010115}{10.3390/s16010115}.
+\bibitem{cisse2026} A. H. Cisse and S. Ishimaru, ``Detect and repair: Robust self-supervised wearable sensing under missing modalities,'' \emph{Sensors}, vol. 26, no. 8, Art. no. 2419, 2026, doi: \href{https://doi.org/10.3390/s26082419}{10.3390/s26082419}.
+\bibitem{mamba} A. Gu and T. Dao, ``Mamba: Linear-time sequence modeling with selective state spaces,'' arXiv:2312.00752, 2023; subsequently published at COLM, 2024. [Online]. Available: \url{https://arxiv.org/abs/2312.00752}
+\bibitem{dasm} Z. Li and W. Kang, ``Dynamic-attentive selective Mamba with group-aware convolution for wearable sensor-based sports and daily activity recognition,'' \emph{Sensors}, vol. 26, no. 10, Art. no. 3165, 2026, doi: \href{https://doi.org/10.3390/s26103165}{10.3390/s26103165}.
+\bibitem{ijepa} M. Assran \emph{et al.}, ``Self-supervised learning from images with a joint-embedding predictive architecture,'' in \emph{Proc. CVPR}, 2023. [Online]. Available: \url{https://arxiv.org/abs/2301.08243}
+\bibitem{dutta} U. Dutta, G. Pastrana, S. K. Pakazad, and H. Ohlsson, ``Giving sensors a voice: Multimodal JEPA for semantic time-series embeddings,'' in \emph{Proc. ICML}, PMLR, vol. 306, pp. 27330--27378, 2026. [Online]. Available: \url{https://proceedings.mlr.press/v306/dutta26b.html}
+\bibitem{harjepa} M. H. Mohd Noor and A. M. A. Baraka, ``Joint-embedding predictive architecture for sensor-based activity recognition,'' arXiv:2607.16350, 2026, preprint. [Online]. Available: \url{https://arxiv.org/abs/2607.16350}
+\bibitem{fm} Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le, ``Flow matching for generative modeling,'' in \emph{Proc. ICLR}, 2023. [Online]. Available: \url{https://arxiv.org/abs/2210.02747}
+\bibitem{tsflow} M. Kollovieh, M. Lienen, D. L\"udke, L. Schwinn, and S. G\"unnemann, ``Flow matching with Gaussian process priors for probabilistic time series forecasting,'' in \emph{Proc. ICLR}, 2025. [Online]. Available: \url{https://arxiv.org/abs/2410.03024}
+\bibitem{tgfm} H. Wang and M. Sugiyama, ``Time-gated multi-scale flow matching for time-series imputation,'' in \emph{Proc. ICLR}, 2026. [Online]. Available: \url{https://openreview.net/forum?id=txvc61ONbs}
+\bibitem{burges2005} C. Burges, T. Shaked, E. Renshaw, A. Lazier, M. Deeds, N. Hamilton, and G. Hullender, ``Learning to rank using gradient descent,'' in \emph{Proc. ICML}, 2005, doi: \href{https://doi.org/10.1145/1102351.1102363}{10.1145/1102351.1102363}.
+\bibitem{liu2026} C. Liu and C. Fu, ``Language-guided spatio-temporal context learning for next POI recommendation,'' \emph{ISPRS Int. J. Geo-Inf.}, vol. 15, no. 1, Art. no. 28, 2026, doi: \href{https://doi.org/10.3390/ijgi15010028}{10.3390/ijgi15010028}.
+\bibitem{hamza2025} S. Hamza-Mayora, V. Labrador-Roca, and R. Fern\'andez-Piqueras, ``Recommender systems for hiking and mountaineering: A conceptual framework and evaluation of leading outdoor apps,'' \emph{J. Outdoor Recreat. Tourism}, vol. 52, Art. no. 100959, 2025, doi: \href{https://doi.org/10.1016/j.jort.2025.100959}{10.1016/j.jort.2025.100959}.
+\bibitem{kan} Z. Liu \emph{et al.}, ``KAN: Kolmogorov--Arnold networks,'' arXiv:2404.19756, 2024; subsequently published at ICLR, 2025. [Online]. Available: \url{https://arxiv.org/abs/2404.19756}
+\bibitem{lakshmi2017} B. Lakshminarayanan, A. Pritzel, and C. Blundell, ``Simple and scalable predictive uncertainty estimation using deep ensembles,'' in \emph{Adv. Neural Inf. Process. Syst.}, vol. 30, 2017. [Online]. Available: \url{https://papers.nips.cc/paper/7219}
+\bibitem{guo2017} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. ICML}, vol. 70, 2017, pp. 1321--1330. [Online]. Available: \url{https://proceedings.mlr.press/v70/guo17a.html}
+\bibitem{geifman2019} Y. Geifman and R. El-Yaniv, ``SelectiveNet: A deep neural network with an integrated reject option,'' in \emph{Proc. ICML}, vol. 97, 2019, pp. 2151--2159. [Online]. Available: \url{https://proceedings.mlr.press/v97/geifman19a.html}
+\bibitem{angelopoulos2023} A. N. Angelopoulos and S. Bates, ``Conformal prediction: A gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol. 16, no. 4, 2023, doi: \href{https://doi.org/10.1561/2200000101}{10.1561/2200000101}.
+\bibitem{fridolfsson2025} J. Fridolfsson, E. Sj\"oberg, M. Thiw\aa ng, and S. Pettersson, ``Performance evaluation of 3 large language models for nutritional content estimation from food images,'' \emph{Curr. Dev. Nutr.}, vol. 9, no. 10, Art. no. 107556, 2025, doi: \href{https://doi.org/10.1016/j.cdnut.2025.107556}{10.1016/j.cdnut.2025.107556}.
+\bibitem{heart} P. Klasnja \emph{et al.}, ``Efficacy of contextually tailored suggestions for physical activity: A micro-randomized optimization trial of HeartSteps,'' \emph{Ann. Behav. Med.}, vol. 53, no. 6, pp. 573--582, 2019. [Online]. Available: \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC6401341/}
+\bibitem{twins} A. H. Gazi \emph{et al.}, ``Digital twins for just-in-time adaptive interventions (JITAIs): Framework for optimizing and continually improving JITAIs,'' \emph{J. Med. Internet Res.}, vol. 28, e72830, 2026. [Online]. Available: \url{https://www.jmir.org/2026/1/e72830/}
+\end{thebibliography}
+\end{document}
